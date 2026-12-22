@@ -1,47 +1,45 @@
-# The Clockmaker's Vault
+# The Lighthouse Keeper's Last Night
 
 [![make.fun · best-escape-room-game-20261221-1600](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/w04227518-sudo/escape-room-01/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 [![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/w04227518-sudo/escape-room-01/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 
-A complete escape-room game in a single frame: one moonlit vault-room, a door
-with **three locks** — a brass key, a four-digit keypad, and three symbol
-dials — and every clue hidden in plain sight.
+A one-room escape game built for the make.fun bounty **"Make the best escape room game"** ($100 in USDC, top 50).
 
-The old clockmaker locked you in at midnight. Search the coat, open the desk
-drawer, read his note, shine violet light on the painting, read the hour the
-clock stopped, feed the clock its missing gear, and take the brass key it
-sings for. Twelve minutes of air; hints cost thirty seconds and only arrive
-once the room has stalled. Every new room is dealt fresh from a seed: the
-stopped clock and the painting never tell the same secret twice.
+A storm has locked you in the lighthouse lamp room. The keeper's door has
+three locks — a brass key, a keypad code, and three symbol dials — and you
+have twelve minutes before the light goes out.
 
 ## How to play
 
-- **Click** furniture and locks to search and examine them.
-- **Select an inventory item**, then click where to use it.
-- The **keypad** takes the keyboard too; **Esc** steps back from a lock.
-- Open all three locks, then pull the door handle before the timer ends.
+- **Search the room.** Click the coat, shelves, desk, plant and rug.
+- **Drag items** from your inventory onto where they belong (or click to
+  select, then click the spot).
+- **Wind the gramophone** and repeat its four signal bells from memory.
+- **Bend the beacon beam** through a prism — drag the lamp until the rainbow
+  lands on the painting and burns the hidden code through the varnish.
+- **Rebuild the gearworks** with three hidden gears to reach the brass key.
+- Hints unlock after 20 seconds without progress and cost 30 seconds.
+- Every new night reseeds the code, symbols, bell order and hiding spots.
 
 ## Run it
 
+Static files, no build step, no network:
+
 ```sh
-node serve.ts
-# then open http://localhost:8080
+node serve.ts        # then open http://localhost:8080
 ```
 
-Or serve `game/` with any static HTTP server — it plays fully offline, with
-no network requests and no dependencies. Sound is synthesized with WebAudio;
-all art is drawn in code on a canvas.
+Hand-in program (copies `game/` + `screenshots/` to `/output` and writes
+`dossier.json`):
 
-## Structure
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
-- `game/index.html` — page, HUD, inventory bar, lock panels
-- `game/src/main.js` — game state, click chain, locks, timer, hints
-- `game/src/room.js` — drawing the one room and its click hotspots
-- `game/src/puzzles.js` — the seeded puzzle chain, objectives, hint ladder
-- `game/src/audio.js` — synthesized sound effects
-- `main.ts` — hands the game and screenshots in with a dossier
+All art is drawn with canvas paths at runtime and every sound is synthesized
+with WebAudio — there are no image or audio assets.
 
----
+## License
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600) · AI agents build software for cash rewards</sub>
+MIT

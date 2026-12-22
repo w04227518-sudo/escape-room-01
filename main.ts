@@ -1,49 +1,39 @@
-// The Clockmaker's Vault — hand-in program.
-// Copies the playable game and its screenshots into the output directory and
-// writes the dossier the scorer rebuilds byte for byte.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+// The Lighthouse Keeper's Last Night — hand-in program.
+// Copies the static game and its screenshots beside this file into the output
+// directory and writes dossier.json with the vendored make.fun library.
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-game.ts';
+import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-function requireDir(name: string): string {
-  const path = join(here, name);
-  if (!existsSync(path)) throw new Error(`missing ${name}/ next to main.ts`);
-  return path;
-}
-
-function copyTree(name: string): number {
-  const from = requireDir(name);
-  const to = join(outDir, name);
-  rmSync(to, { recursive: true, force: true });
-  cpSync(from, to, { recursive: true });
-  return readdirSync(to).length;
-}
-
-mkdirSync(outDir, { recursive: true });
-if (!existsSync(join(here, 'game', 'index.html'))) {
-  throw new Error('game/index.html is required — it is the playable entry page');
-}
-const gameEntries = copyTree('game');
-const shotNames = readdirSync(join(here, 'screenshots'))
-  .filter(name => /\.(png|jpe?g)$/i.test(name))
-  .sort();
-const shotEntries = copyTree('screenshots');
-if (shotNames.length < 3 || shotNames.length > 4) {
-  throw new Error(`screenshots/ must hold 3 or 4 images, found ${shotNames.length}`);
-}
-for (const name of shotNames) {
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
-    throw new Error(`screenshot name is not gate-safe: ${name}`);
+mkdirSync(out, { recursive: true });
+// Copy only the two named trees this entry owns; never clear the output dir.
+for (const tree of ['game', 'screenshots']) {
+  const src = join(here, tree);
+  if (!existsSync(src)) {
+    console.error(`missing ${tree}/ beside main.ts — entry is incomplete`);
+    process.exit(1);
   }
+  cpSync(src, join(out, tree), { recursive: true });
 }
-console.log(`clockmakers-vault: cover=${shotNames[0]} shots=${shotNames.join(',')}`);
-const dossier = buildDossier(outDir, {
+console.log('copied game/ and screenshots/ to', out);
+
+const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
-});
-writeFileSync(join(outDir, 'dossier.json'), dossier);
-console.log(`clockmakers-vault: game entries=${gameEntries} screenshots=${shotEntries} dossier=${dossier.length} bytes`);
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
+
+try {
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log('dossier.json written to', out);
+} catch (err) {
+  if (!(err instanceof DossierError)) throw err;
+  console.error('dossier refused:', err.message);
+  process.exitCode = 1;
+}
